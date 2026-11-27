@@ -133,6 +133,7 @@ RUN update-alternatives --set php /usr/bin/php${PHP_PACKAGE_VERSION} && \
 
 WORKDIR /tmp/pecl-text-ssdeep
 RUN --mount=type=bind,from=ghcr.io/php/pie:bin,source=/pie,target=/usr/local/bin/pie <<-EOF
+    set -e
     cp "/usr/lib/$(gcc -dumpmachine)"/libfuzzy.* /usr/lib
     pie install --no-cache \
         rdkafka/rdkafka \
