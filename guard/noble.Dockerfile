@@ -29,8 +29,13 @@ RUN <<-EOF
 EOF
 
 WORKDIR /srv/misp-guard/src
-RUN pip3 wheel --no-cache-dir -r requirements.txt -w /wheels/
-
+# install uv
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+# lock requirements and ignore the pinning of tornado
+RUN echo "tornado" > overrides.txt
+RUN uv pip compile requirements.txt --override overrides.txt -o locked.txt
+# install as usual
+RUN pip wheel -r locked.txt --no-deps --no-cache-dir -w /wheels/
 
 
 FROM "${DOCKER_HUB_PROXY}ubuntu:24.04"
@@ -46,7 +51,7 @@ RUN <<-EOF
 EOF
 
 RUN --mount=type=bind,from=python-build,source=/wheels,target=/wheels \
-    pip3 install --no-cache-dir --break-system-packages /wheels/*.whl
+    pip install --no-cache-dir --no-deps --no-index /wheels/*.whl
 
 # Installation is complete. Remove pip from runtime to reduce attack surface
 RUN python3 -m pip uninstall --yes --break-system-packages pip || true
