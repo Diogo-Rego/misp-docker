@@ -79,7 +79,12 @@ RUN curl -o /tmp/composer.json https://raw.githubusercontent.com/MISP/MISP/${COR
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
 # install dependencies
-RUN <<-EOF
+RUN --mount=type=secret,id=github_token <<-EOF
+    set -e
+    if [ -s /run/secrets/github_token ]; then
+        GITHUB_TOKEN=$(cat /run/secrets/github_token)
+        export COMPOSER_AUTH="{\"github-oauth\":{\"github.com\":\"${GITHUB_TOKEN}\"}}"
+    fi
     composer config --no-interaction allow-plugins.composer/installers true
     composer install
     composer require --with-all-dependencies --no-interaction \
@@ -122,8 +127,17 @@ RUN update-alternatives --set php /usr/bin/php${PHP_PACKAGE_VERSION} && \
     update-alternatives --set phpize /usr/bin/phpize${PHP_PACKAGE_VERSION}
 
 WORKDIR /tmp/pecl-text-ssdeep
-RUN --mount=type=bind,from=ghcr.io/php/pie:bin,source=/pie,target=/usr/local/bin/pie <<-EOF
+RUN --mount=type=bind,from=ghcr.io/php/pie:bin,source=/pie,target=/usr/local/bin/pie \
+    --mount=type=secret,id=github_token <<-EOF
     set -e
+    if [ -s /run/secrets/github_token ]; then
+        GITHUB_TOKEN=$(cat /run/secrets/github_token)
+        export COMPOSER_AUTH="{\"github-oauth\":{\"github.com\":\"${GITHUB_TOKEN}\"}}"
+        AUTH_HEADER=$(printf 'x-access-token:%s' "${GITHUB_TOKEN}" | base64 | tr -d '\n')
+        export GIT_CONFIG_COUNT=1
+        export GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
+        export GIT_CONFIG_VALUE_0="Authorization: Basic ${AUTH_HEADER}"
+    fi
     cp "/usr/lib/$(gcc -dumpmachine)"/libfuzzy.* /usr/lib
     pie install --no-cache \
         rdkafka/rdkafka \
@@ -156,7 +170,15 @@ RUN apt-get install -y --no-install-recommends \
 # Download MISP using git in the /var/www/ directory. Remove unnecessary items.
 WORKDIR /var/www/MISP
 
-RUN <<-EOF
+RUN --mount=type=secret,id=github_token <<-EOF
+    set -e
+    if [ -s /run/secrets/github_token ]; then
+        GITHUB_TOKEN=$(cat /run/secrets/github_token)
+        AUTH_HEADER=$(printf 'x-access-token:%s' "${GITHUB_TOKEN}" | base64 | tr -d '\n')
+        export GIT_CONFIG_COUNT=1
+        export GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
+        export GIT_CONFIG_VALUE_0="Authorization: Basic ${AUTH_HEADER}"
+    fi
     if [ -n "${CORE_COMMIT}" ]; then
         git clone https://github.com/MISP/MISP.git . && git checkout "${CORE_COMMIT}"
     else
@@ -201,7 +223,7 @@ RUN <<-EOF
             echo "Adding missing module ${mod} with version '${mod_version}'"
             echo "${mod}${mod_version}" >> /var/www/MISP/requirements.txt
         else
-            if [ "$(echo "${mod_version}" | wc -m)" -gt 1 ]; then
+            if [ -n "${mod_version}" ]; then
                 echo "Overwriting existing module ${mod}, version '${mod_version}'"
                 sed -i "/${mod}/s/.*/${mod}${mod_version}/" /var/www/MISP/requirements.txt
             else
