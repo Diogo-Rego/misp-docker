@@ -10,7 +10,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 # ensure directory exists with permissions for nginx user
 WORKDIR /var/www/MISP
 
-# install git
+# install git (UID 0 = root, UID 101 = nginx in nginx-unprivileged)
 USER 0
 RUN apt-get update && \
     apt-get install -y --no-install-recommends git && \

@@ -17,7 +17,15 @@ RUN mkdir /wheels
 
 WORKDIR /srv/misp-guard
 
-RUN <<-EOF
+RUN --mount=type=secret,id=github_token <<-EOF
+    set -e
+    if [ -s /run/secrets/github_token ]; then
+        GITHUB_TOKEN=$(cat /run/secrets/github_token)
+        AUTH_HEADER=$(printf 'x-access-token:%s' "${GITHUB_TOKEN}" | base64 | tr -d '\n')
+        export GIT_CONFIG_COUNT=1
+        export GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
+        export GIT_CONFIG_VALUE_0="Authorization: Basic ${AUTH_HEADER}"
+    fi
     if [ -n "${GUARD_COMMIT}" ]; then
         git clone https://github.com/MISP/misp-guard.git . && git checkout "${GUARD_COMMIT}"
     else
