@@ -1,7 +1,8 @@
 services:
   db:
-    image: ${REGISTRY_MIRROR_URL:-}ghcr.io/postgres/postgres:16-alpine
+    image: ${REGISTRY_MIRROR_URL:-}public.ecr.aws/docker/library/postgres:16-alpine
     restart: always
+    command: ["postgres"]
     environment:
       - "POSTGRES_USER=${POSTGRES_USER:-misp}"
       - "POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-example}"

@@ -730,7 +730,7 @@ create_default_scheduled_tasks() {
         local id="$1" type="$2" timer="$3" desc="$4" uid="$5" action="$6" params="$7"
         if [[ "$DB_ENGINE" == "postgres" ]]; then
             echo "INSERT INTO scheduled_tasks (id, type, timer, description, user_id, action, params, enabled, next_execution_time, message) \
-                VALUES ($id, '$type', $timer, '$desc', $uid, '$action', '$params', 1, 0, '') \
+                VALUES ($id, '$type', $timer, '$desc', $uid, '$action', '$params', TRUE, 0, '') \
                 ON CONFLICT (id) DO UPDATE SET user_id = EXCLUDED.user_id, timer = EXCLUDED.timer;" | ${DB_CMD}
         else
             echo "INSERT INTO scheduled_tasks (id, type, timer, description, user_id, action, params, enabled, next_execution_time, message) \
@@ -743,7 +743,7 @@ create_default_scheduled_tasks() {
         local id="$1" type="$2" timer="$3" desc="$4" uid="$5" action="$6"
         if [[ "$DB_ENGINE" == "postgres" ]]; then
             echo "INSERT INTO scheduled_tasks (id, type, timer, description, user_id, action, enabled, next_execution_time, message) \
-                VALUES ($id, '$type', $timer, '$desc', $uid, '$action', 1, 0, '') \
+                VALUES ($id, '$type', $timer, '$desc', $uid, '$action', TRUE, 0, '') \
                 ON CONFLICT (id) DO UPDATE SET user_id = EXCLUDED.user_id;" | ${DB_CMD}
         else
             echo "INSERT IGNORE INTO scheduled_tasks (id, type, timer, description, user_id, action, enabled, next_execution_time, message) \
@@ -761,6 +761,10 @@ create_default_scheduled_tasks() {
     upsert_task_user 7 'Admin' 86400 'Daily update of Warninglists' "$CRON_USER_ID" 'updateWarningLists'
     upsert_task_user 8 'Admin' 86400 'Daily update of Noticelists' "$CRON_USER_ID" 'updateNoticeLists'
     upsert_task_user 9 'Admin' 86400 'Daily update of Object Templates' "$CRON_USER_ID" 'updateObjectTemplates'
+
+    if [[ "$DB_ENGINE" == "postgres" ]]; then
+        echo "SELECT setval(pg_get_serial_sequence('scheduled_tasks', 'id'), COALESCE((SELECT MAX(id) FROM scheduled_tasks), 1));" | ${DB_CMD} > /dev/null
+    fi
 }
 
 print_version() {

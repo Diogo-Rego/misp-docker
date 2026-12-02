@@ -24,7 +24,10 @@ if [[ "$DB_ENGINE" =~ ^(postgres|postgresql)$ ]]; then
     export DB_DATABASE="$POSTGRES_DATABASE"
     export DB_SCHEMA="$POSTGRES_SCHEMA"
     export PGPASSWORD="$POSTGRES_PASSWORD"
-    export DB_CMD="psql -h $POSTGRES_HOST -p $POSTGRES_PORT -U $POSTGRES_USER -d $POSTGRES_DATABASE -t -A"
+    if [[ "$POSTGRES_SCHEMA" != "public" ]]; then
+        export PGOPTIONS="-c search_path=$POSTGRES_SCHEMA"
+    fi
+    export DB_CMD="psql -h $POSTGRES_HOST -p $POSTGRES_PORT -U $POSTGRES_USER -d $POSTGRES_DATABASE -t -A -q"
 else
     export DB_ENGINE="mysql"
     export MYSQL_HOST=${MYSQL_HOST:-${DB_HOST:-db}}

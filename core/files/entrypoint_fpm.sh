@@ -13,7 +13,7 @@ init_database() {
     # wait for Database to come ready
     isDBup () {
         if [[ "$DB_ENGINE" == "postgres" ]]; then
-            pg_isready -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" -d "$DB_DATABASE" >/dev/null 2>&1
+            echo "SELECT 1;" | $DB_CMD >/dev/null 2>&1
             echo $?
         else
             echo "SHOW STATUS" | $MYSQL_CMD 1>/dev/null 2>&1

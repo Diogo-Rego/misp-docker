@@ -120,25 +120,25 @@ EOT
     # broken on VirtioFS (Docker Desktop for Mac).
     chmod +w $MISP_APP_CONFIG_PATH/database.php
     if [[ "$DB_ENGINE" == "postgres" ]]; then
-        safe_sed_i "s/'datasource'\s*=>\s*'.*'/'datasource' => 'Database\/PostgresObserverExtended'/" $MISP_APP_CONFIG_PATH/database.php
-        safe_sed_i "s/'host'\s*=>\s*'.*'/'host' => '$DB_HOST'/" $MISP_APP_CONFIG_PATH/database.php
-        safe_sed_i "s/'login'\s*=>\s*'.*'/'login' => '$DB_USER'/" $MISP_APP_CONFIG_PATH/database.php
-        safe_sed_i "s/'port'\s*=>\s*[0-9]*/'port' => $DB_PORT/" $MISP_APP_CONFIG_PATH/database.php
-        safe_sed_i "s/'password'\s*=>\s*'.*'/'password' => '$DB_PASSWORD'/" $MISP_APP_CONFIG_PATH/database.php
-        safe_sed_i "s/'database'\s*=>\s*'.*'/'database' => '$DB_DATABASE'/" $MISP_APP_CONFIG_PATH/database.php
-        safe_sed_i "s/'encoding'\s*=>\s*'.*'/'encoding' => 'utf8'/" $MISP_APP_CONFIG_PATH/database.php
-        if grep -qE "^\s*'schema'\s*=>" "$MISP_APP_CONFIG_PATH/database.php"; then
-            safe_sed_i "s/'schema'\s*=>\s*'.*'/'schema' => '$DB_SCHEMA'/" $MISP_APP_CONFIG_PATH/database.php
+        safe_sed_i "s/^\([[:space:]]*\)'datasource'[[:space:]]*=>[[:space:]]*'.*'/\1'datasource' => 'Database\/PostgresObserverExtended'/" "$MISP_APP_CONFIG_PATH/database.php"
+        safe_sed_i "s/^\([[:space:]]*\)'host'[[:space:]]*=>[[:space:]]*'.*'/\1'host' => '$DB_HOST'/" "$MISP_APP_CONFIG_PATH/database.php"
+        safe_sed_i "s/^\([[:space:]]*\)'login'[[:space:]]*=>[[:space:]]*'.*'/\1'login' => '$DB_USER'/" "$MISP_APP_CONFIG_PATH/database.php"
+        safe_sed_i "s/^\([[:space:]]*\)'port'[[:space:]]*=>[[:space:]]*[0-9]*/\1'port' => $DB_PORT/" "$MISP_APP_CONFIG_PATH/database.php"
+        safe_sed_i "s/^\([[:space:]]*\)'password'[[:space:]]*=>[[:space:]]*'.*'/\1'password' => '$DB_PASSWORD'/" "$MISP_APP_CONFIG_PATH/database.php"
+        safe_sed_i "s/^\([[:space:]]*\)'database'[[:space:]]*=>[[:space:]]*'.*'/\1'database' => '$DB_DATABASE'/" "$MISP_APP_CONFIG_PATH/database.php"
+        safe_sed_i "s/^\([[:space:]]*\)'encoding'[[:space:]]*=>[[:space:]]*'.*'/\1'encoding' => 'utf8'/" "$MISP_APP_CONFIG_PATH/database.php"
+        if grep -qE "^[[:space:]]*'schema'[[:space:]]*=>" "$MISP_APP_CONFIG_PATH/database.php"; then
+            safe_sed_i "s/^\([[:space:]]*\)'schema'[[:space:]]*=>[[:space:]]*'.*'/\1'schema' => '$DB_SCHEMA'/" "$MISP_APP_CONFIG_PATH/database.php"
         else
-            safe_sed_i "/'database'\s*=>/a \\        'schema' => '$DB_SCHEMA'," "$MISP_APP_CONFIG_PATH/database.php"
+            safe_sed_i "/^[[:space:]]*'database'[[:space:]]*=>/a \\        'schema' => '$DB_SCHEMA'," "$MISP_APP_CONFIG_PATH/database.php"
         fi
     else
-        safe_sed_i "s/'datasource'\s*=>\s*'.*'/'datasource' => 'Database\/MysqlObserverExtended'/" $MISP_APP_CONFIG_PATH/database.php
-        safe_sed_i "s/'host'\s*=>\s*'.*'/'host' => '$MYSQL_HOST'/" $MISP_APP_CONFIG_PATH/database.php
-        safe_sed_i "s/'login'\s*=>\s*'.*'/'login' => '$MYSQL_USER'/" $MISP_APP_CONFIG_PATH/database.php
-        safe_sed_i "s/'port'\s*=>\s*[0-9]*/'port' => $MYSQL_PORT/" $MISP_APP_CONFIG_PATH/database.php
-        safe_sed_i "s/'password'\s*=>\s*'.*'/'password' => '$MYSQL_PASSWORD'/" $MISP_APP_CONFIG_PATH/database.php
-        safe_sed_i "s/'database'\s*=>\s*'.*'/'database' => '$MYSQL_DATABASE'/" $MISP_APP_CONFIG_PATH/database.php
+        safe_sed_i "s/^\([[:space:]]*\)'datasource'[[:space:]]*=>[[:space:]]*'.*'/\1'datasource' => 'Database\/MysqlObserverExtended'/" "$MISP_APP_CONFIG_PATH/database.php"
+        safe_sed_i "s/^\([[:space:]]*\)'host'[[:space:]]*=>[[:space:]]*'.*'/\1'host' => '$MYSQL_HOST'/" "$MISP_APP_CONFIG_PATH/database.php"
+        safe_sed_i "s/^\([[:space:]]*\)'login'[[:space:]]*=>[[:space:]]*'.*'/\1'login' => '$MYSQL_USER'/" "$MISP_APP_CONFIG_PATH/database.php"
+        safe_sed_i "s/^\([[:space:]]*\)'port'[[:space:]]*=>[[:space:]]*[0-9]*/\1'port' => $MYSQL_PORT/" "$MISP_APP_CONFIG_PATH/database.php"
+        safe_sed_i "s/^\([[:space:]]*\)'password'[[:space:]]*=>[[:space:]]*'.*'/\1'password' => '$MYSQL_PASSWORD'/" "$MISP_APP_CONFIG_PATH/database.php"
+        safe_sed_i "s/^\([[:space:]]*\)'database'[[:space:]]*=>[[:space:]]*'.*'/\1'database' => '$MYSQL_DATABASE'/" "$MISP_APP_CONFIG_PATH/database.php"
 
         # Enable MySQL TLS immediately, as TLS requiring hosts like AWS RDS may banlist non-TLS connecting hosts
         # Conversely, this is also a good spot to disable it if required
