@@ -77,7 +77,7 @@ The `docker-compose.yml` file allows further configuration settings:
 "MYSQL_PASSWORD=example"    # NOTE: This should be AlphaNum with no Special Chars. Otherwise, edit config files after first run.
 "MYSQL_DATABASE=misp"
 "MISP_MODULES_FQDN=http://misp-modules" # Set the MISP Modules FQDN, used for Enrichment_services_url/Import_services_url/Export_services_url
-"SMTP_PORT=25"               # Override the outbound SMTP port if your mail relay does not listen on 25
+"SMTP_PORT=25"              # Override the outbound SMTP port if your mail relay does not listen on 25
 "WORKERS=1"                 # Legacy variable controlling the number of parallel workers (use variables below instead)
 "NUM_WORKERS_DEFAULT=5"     # To set the number of default workers
 "NUM_WORKERS_PRIO=5"        # To set the number of prio workers
@@ -613,7 +613,8 @@ For PostgreSQL (both local containers and cloud-managed databases such as AWS RD
 
 #### Backup (pg_dump)
 
-* **Local container:**
+- **Local container:**
+
   ```bash
   # Plain SQL text format:
   docker compose -f docker-compose.yml -f docker-compose.postgres.yml exec -T db pg_dump -U misp -d misp > misp_postgres_backup.sql
@@ -622,14 +623,15 @@ For PostgreSQL (both local containers and cloud-managed databases such as AWS RD
   docker compose -f docker-compose.yml -f docker-compose.postgres.yml exec -T db pg_dump -U misp -d misp -F c > misp_postgres_backup.dump
   ```
 
-* **Remote / Cloud instance (RDS / Cloud SQL):**
+- **Remote / Cloud instance (RDS / Cloud SQL):**
   ```bash
   PGPASSWORD="your_password" pg_dump -h <HOST> -p 5432 -U misp -d misp -F c -f misp_postgres_backup.dump
   ```
 
 #### Restore (psql / pg_restore)
 
-* **Local container:**
+- **Local container:**
+
   ```bash
   # Restore from plain SQL text:
   docker compose -f docker-compose.yml -f docker-compose.postgres.yml exec -i db psql -U misp -d misp < misp_postgres_backup.sql
@@ -638,7 +640,7 @@ For PostgreSQL (both local containers and cloud-managed databases such as AWS RD
   docker compose -f docker-compose.yml -f docker-compose.postgres.yml exec -i db pg_restore -U misp -d misp --clean --if-exists -v < misp_postgres_backup.dump
   ```
 
-* **Remote / Cloud instance (RDS / Cloud SQL):**
+- **Remote / Cloud instance (RDS / Cloud SQL):**
   ```bash
   PGPASSWORD="your_password" pg_restore -h <HOST> -p 5432 -U misp -d misp --clean --if-exists -v misp_postgres_backup.dump
   ```
