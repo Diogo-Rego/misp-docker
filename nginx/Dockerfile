@@ -21,7 +21,15 @@ RUN apt-get update && \
 USER 101
 
 # clone source code into /var/www/MISP directory
-RUN <<-EOF
+RUN --mount=type=secret,id=github_token,uid=101 <<-EOF
+    set -e
+    if [ -s /run/secrets/github_token ]; then
+        GITHUB_TOKEN=$(cat /run/secrets/github_token)
+        AUTH_HEADER=$(printf 'x-access-token:%s' "${GITHUB_TOKEN}" | base64 | tr -d '\n')
+        export GIT_CONFIG_COUNT=1
+        export GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
+        export GIT_CONFIG_VALUE_0="Authorization: Basic ${AUTH_HEADER}"
+    fi
     if [ -n "${CORE_COMMIT}" ]; then
         git clone https://github.com/MISP/MISP.git . && git checkout "${CORE_COMMIT}"
     else
