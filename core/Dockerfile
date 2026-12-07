@@ -130,7 +130,7 @@ RUN update-alternatives --set php /usr/bin/php${PHP_PACKAGE_VERSION} && \
     update-alternatives --set phpize /usr/bin/phpize${PHP_PACKAGE_VERSION}
 
 WORKDIR /tmp
-RUN --mount=type=bind,from=ghcr.io/php/pie:bin,source=/pie,target=/usr/local/bin/pie \
+RUN --mount=type=bind,from=pie,source=/pie,target=/usr/local/bin/pie \
     --mount=type=secret,id=github_token <<-EOF
     set -e
     if [ -s /run/secrets/github_token ]; then
@@ -154,7 +154,7 @@ WORKDIR /tmp/pecl-text-ssdeep
 RUN phpize && ./configure && make && make install
 
 # TODO: re-enable simdjson when safe
-# RUN 
+# RUN
 # WORKDIR /tmp/simdjson_php
 # RUN phpize && ./configure && make && make install
 
@@ -424,6 +424,11 @@ HEALTHCHECK --interval=30s --timeout=3s --start-period=60s --retries=3 \
 
 # define entrypoint
 ENTRYPOINT [ "/entrypoint.sh" ]
+
+# Ensure a writable, group-0-accessible HOME matching entrypoint.sh's
+# nss_wrapper entry (prevents HOME=/ under arbitrary OpenShift UIDs or
+# inaccessible HOME=/root in tools like libpq).
+ENV HOME=/var/www/MISP
 
 # Default runtime identity for Docker/Compose (OpenShift overrides this
 # with its own arbitrary UID regardless of what's declared here).

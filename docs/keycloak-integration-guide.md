@@ -118,12 +118,12 @@ Configure MISP to use Keycloak as an OIDC provider by setting the appropriate en
 Example:
 
 ```yaml
-  OIDC_ENABLE: "true"
-  OIDC_CLIENT_ID: "misp"
-  OIDC_DEFAULT_ORG: "ADMIN"
-  OIDC_PROVIDER_URL: "https://auth.domain.com/realms/REALMNAME/.well-known/openid-configuration"
-  OIDC_ROLES_MAPPING: '{"admin":"1","user":"3"}'
-  OIDC_ROLES_PROPERTY: "roles"
+OIDC_ENABLE: "true"
+OIDC_CLIENT_ID: "misp"
+OIDC_DEFAULT_ORG: "ADMIN"
+OIDC_PROVIDER_URL: "https://auth.domain.com/realms/REALMNAME/.well-known/openid-configuration"
+OIDC_ROLES_MAPPING: '{"admin":"1","user":"3"}'
+OIDC_ROLES_PROPERTY: "roles"
 ```
 
 ---
